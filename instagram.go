@@ -326,38 +326,49 @@ func (s *SDK) makePostRequest(endpoint string, params url.Values) (string, error
 
 // validateSinglePost validates a single post
 func (s *SDK) validateSinglePost(post Post) error {
+	mediaURL, err := s.getAndValidateMediaPresence(post)
+	if err != nil {
+		return err
+	}
+
+	if err := s.validateURLFormat(mediaURL); err != nil {
+		return err
+	}
+
+	return s.validateExtension(mediaURL, post.Type)
+}
+
+func (s *SDK) getAndValidateMediaPresence(post Post) (string, error) {
 	if post.Type == MediaTypeVideo || post.Type == MediaTypeReels || post.Type == MediaTypeStories {
 		if post.VideoURL == "" {
-			return fmt.Errorf("video_url is required for %s", post.Type)
+			return "", fmt.Errorf("video_url is required for %s", post.Type)
 		}
-	} else {
-		if post.ImageURL == "" {
-			return fmt.Errorf("image_url is required for images")
-		}
+		return post.VideoURL, nil
 	}
-
-	// Validate URL format
-	mediaURL := post.ImageURL
-	if mediaURL == "" {
-		mediaURL = post.VideoURL
+	if post.ImageURL == "" {
+		return "", fmt.Errorf("image_url is required for images")
 	}
+	return post.ImageURL, nil
+}
 
+func (s *SDK) validateURLFormat(mediaURL string) error {
 	if !strings.HasPrefix(mediaURL, "http://") && !strings.HasPrefix(mediaURL, "https://") {
 		return fmt.Errorf("media URL must be a valid HTTP(S) URL")
 	}
+	return nil
+}
 
-	// Validate file extension
+func (s *SDK) validateExtension(mediaURL string, mediaType MediaType) error {
 	ext := strings.ToLower(filepath.Ext(mediaURL))
-	if post.Type == MediaTypeVideo || post.Type == MediaTypeReels {
+	if mediaType == MediaTypeVideo || mediaType == MediaTypeReels {
 		if ext != ".mp4" && ext != ".mov" {
 			return fmt.Errorf("video must be .mp4 or .mov format")
 		}
-	} else {
-		if ext != ".jpg" && ext != ".jpeg" && ext != ".png" {
-			return fmt.Errorf("image must be .jpg, .jpeg, or .png format")
-		}
+		return nil
 	}
-
+	if ext != ".jpg" && ext != ".jpeg" && ext != ".png" {
+		return fmt.Errorf("image must be .jpg, .jpeg, or .png format")
+	}
 	return nil
 }
 
