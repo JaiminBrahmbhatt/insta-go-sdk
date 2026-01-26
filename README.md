@@ -7,7 +7,7 @@ This SDK simplifies the process of publishing media to Instagram, managing backg
 [![Go Reference](https://pkg.go.dev/badge/github.com/JaiminBrahmbhatt/insta-go-sdk.svg)](https://pkg.go.dev/github.com/JaiminBrahmbhatt/insta-go-sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## 🚀 Why use this SDK?
+## Why use this SDK?
 
 Publishing to Instagram requires a multi-step process: creating containers, waiting for processing, and finally publishing. This SDK handles that entire lifecycle for you:
 
@@ -16,7 +16,7 @@ Publishing to Instagram requires a multi-step process: creating containers, wait
 - **API Reliability**: Corrects common parameter formatting issues (like media type specific requirements) that often cause 400 errors.
 - **Zero Dependencies**: Pure Go. No bloat.
 
-## 📦 Installation
+## Installation
 
 ```bash
 go get github.com/JaiminBrahmbhatt/insta-go-sdk
@@ -53,9 +53,9 @@ func main() {
 }
 ```
 
-## 🌟 Supported Post Types
+## Supported Post Types
 
-### 🎠 Carousel (Album)
+### Carousel
 
 ```go
 carousel := instagram.CarouselPost{
@@ -68,7 +68,7 @@ carousel := instagram.CarouselPost{
 mediaID, err := sdk.PublishCarousel(context.Background(), carousel)
 ```
 
-### 🎬 Reels & Video
+### Reels & Video
 
 ```go
 reel := instagram.Post{
@@ -79,7 +79,7 @@ reel := instagram.Post{
 mediaID, err := sdk.PublishSinglePost(context.Background(), reel)
 ```
 
-## ⚙️ Configuration
+## Configuration
 
 | Parameter     | Type       | Description                                               |
 | ------------- | ---------- | --------------------------------------------------------- |
@@ -88,7 +88,7 @@ mediaID, err := sdk.PublishSinglePost(context.Background(), reel)
 | `APIVersion`  | `string`   | Defaults to `v24.0`.                                      |
 | `HTTPTimeout` | `duration` | Defaults to `30s`.                                        |
 
-## 📖 Requirements
+## Requirements
 
 1. **Professional Account**: An Instagram Business or Creator account linked to a Facebook Page.
 2. **Facebook App**: A registered App on the Meta for Developers portal.
