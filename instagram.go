@@ -87,6 +87,52 @@ const (
 	StatusPublished  ContainerStatus = "PUBLISHED"
 )
 
+// PublishingLimit represents the content publishing limit for an Instagram user
+type PublishingLimit struct {
+	Config struct {
+		QuotaDuration int `json:"quota_duration"`
+		QuotaTotal    int `json:"quota_total"`
+	} `json:"config"`
+	QuotaUsage int `json:"quota_usage"`
+}
+
+// GetPublishingLimit retrieves the content publishing limit for the current user
+func (s *SDK) GetPublishingLimit() (*PublishingLimit, error) {
+	endpoint := fmt.Sprintf("https://graph.instagram.com/%s/%s/content_publishing_limit", s.apiVersion, s.igUserID)
+
+	params := url.Values{}
+	params.Add("fields", "config,quota_usage")
+	params.Add("access_token", s.accessToken)
+
+	req, err := http.NewRequest("GET", endpoint+"?"+params.Encode(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := s.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("API error: status %d", resp.StatusCode)
+	}
+
+	var result struct {
+		Data []PublishingLimit `json:"data"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, err
+	}
+
+	if len(result.Data) == 0 {
+		return nil, fmt.Errorf("no limit data returned")
+	}
+
+	return &result.Data[0], nil
+}
+
 // PublishSinglePost publishes a single image or video post
 // It handles all the complexity of creating containers, waiting for processing, and publishing
 func (s *SDK) PublishSinglePost(ctx context.Context, post Post) (string, error) {
