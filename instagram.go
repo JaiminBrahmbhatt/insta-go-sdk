@@ -11,8 +11,8 @@ import (
 	"time"
 )
 
-// SDK provides a high-level interface for Instagram Content Publishing API
-// It handles all the edge cases and quirks of the Instagram Graph API
+// SDK provides a high-level interface for the Instagram Content Publishing API.
+// It manages the complete publishing lifecycle, including container creation and status polling.
 type SDK struct {
 	accessToken string
 	igUserID    string
