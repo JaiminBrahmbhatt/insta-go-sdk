@@ -5,6 +5,7 @@ A lightweight, unofficial Go SDK for the **Instagram Content Publishing API (v24
 This SDK simplifies the process of publishing media to Instagram, managing background container creation and status polling so you can focus on your application logic.
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/JaiminBrahmbhatt/insta-go-sdk.svg)](https://pkg.go.dev/github.com/JaiminBrahmbhatt/insta-go-sdk)
+[![Go](https://github.com/JaiminBrahmbhatt/insta-go-sdk/actions/workflows/go.yml/badge.svg)](https://github.com/JaiminBrahmbhatt/insta-go-sdk/actions/workflows/go.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## Why use this SDK?
