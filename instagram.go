@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -64,16 +65,18 @@ const (
 
 // Post represents a single Instagram post
 type Post struct {
-	ImageURL string    // URL to the image (must be publicly accessible)
-	VideoURL string    // URL to the video (must be publicly accessible)
-	Caption  string    // Post caption
-	Type     MediaType // Type of media
+	ImageURL   string    // URL to the image (must be publicly accessible)
+	VideoURL   string    // URL to the video (must be publicly accessible)
+	Caption    string    // Post caption
+	Type       MediaType // Type of media
+	LocationID string    // Optional: Facebook Page ID for location tagging (increases discoverability)
 }
 
 // CarouselPost represents an Instagram carousel post (2-10 items)
 type CarouselPost struct {
-	Items   []Post // 2-10 items
-	Caption string // Caption for the carousel
+	Items      []Post // 2-10 items
+	Caption    string // Caption for the carousel
+	LocationID string // Optional: Facebook Page ID for location tagging (applies to entire carousel)
 }
 
 // ContainerStatus represents the status of a media container
@@ -183,7 +186,7 @@ func (s *SDK) PublishCarousel(ctx context.Context, carousel CarouselPost) (strin
 	}
 
 	// Step 2: Create carousel container
-	carouselID, err := s.createCarouselContainer(carousel.Caption, itemIDs)
+	carouselID, err := s.createCarouselContainer(carousel.Caption, itemIDs, carousel.LocationID)
 	if err != nil {
 		return "", fmt.Errorf("failed to create carousel container: %w", err)
 	}
@@ -209,6 +212,13 @@ func (s *SDK) createSingleMediaContainer(post Post) (string, error) {
 
 	if post.Caption != "" {
 		params.Add("caption", post.Caption)
+	}
+
+	if post.LocationID != "" {
+		if err := validateLocationID(post.LocationID); err != nil {
+			return "", fmt.Errorf("invalid location_id: %w", err)
+		}
+		params.Add("location_id", post.LocationID)
 	}
 
 	// IMPORTANT: media_type should ONLY be sent for VIDEO, REELS, or STORIES
@@ -241,7 +251,7 @@ func (s *SDK) createCarouselItemContainer(item Post) (string, error) {
 }
 
 // createCarouselContainer creates the main carousel container
-func (s *SDK) createCarouselContainer(caption string, childrenIDs []string) (string, error) {
+func (s *SDK) createCarouselContainer(caption string, childrenIDs []string, locationID string) (string, error) {
 	params := url.Values{}
 	params.Add("access_token", s.accessToken)
 	params.Add("media_type", "CAROUSEL")
@@ -249,6 +259,13 @@ func (s *SDK) createCarouselContainer(caption string, childrenIDs []string) (str
 
 	if caption != "" {
 		params.Add("caption", caption)
+	}
+
+	if locationID != "" {
+		if err := validateLocationID(locationID); err != nil {
+			return "", fmt.Errorf("invalid location_id: %w", err)
+		}
+		params.Add("location_id", locationID)
 	}
 
 	return s.makePostRequest("media", params)
@@ -368,6 +385,21 @@ func (s *SDK) makePostRequest(endpoint string, params url.Values) (string, error
 	}
 
 	return result.ID, nil
+}
+
+// locationIDRegex validates Facebook Page ID format (numeric string for locations)
+var locationIDRegex = regexp.MustCompile(`^\d+$`)
+
+// validateLocationID checks that locationID is a valid Facebook Page ID format (digits only).
+// Empty string is allowed (no location). The ID must represent a location Page in Facebook's system.
+func validateLocationID(locationID string) error {
+	if locationID == "" {
+		return nil
+	}
+	if !locationIDRegex.MatchString(locationID) {
+		return fmt.Errorf("location_id must be a numeric Facebook Page ID, got: %q", locationID)
+	}
+	return nil
 }
 
 // validateSinglePost validates a single post
