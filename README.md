@@ -80,6 +80,30 @@ reel := instagram.Post{
 mediaID, err := sdk.PublishSinglePost(context.Background(), reel)
 ```
 
+### Location tagging
+
+You can tag a location (place) on single posts and carousels by setting `LocationID` to a **Facebook Page ID** that represents a location. This improves discoverability and engagement.
+
+```go
+post := instagram.Post{
+    ImageURL:   "https://example.com/eiffel-tower.jpg",
+    Caption:    "Amazing view from the top!",
+    LocationID: "105646049475744", // Eiffel Tower Facebook Page ID
+    Type:       instagram.MediaTypeImage,
+}
+mediaID, err := sdk.PublishSinglePost(context.Background(), post)
+
+// Carousels support location too
+carousel := instagram.CarouselPost{
+    Caption:    "Trip highlights",
+    LocationID: "105646049475744",
+    Items:      []instagram.Post{...},
+}
+mediaID, err = sdk.PublishCarousel(context.Background(), carousel)
+```
+
+`LocationID` must be a numeric Facebook Page ID (digits only). Leave it empty to omit location.
+
 ## Configuration
 
 | Parameter     | Type       | Description                                               |
